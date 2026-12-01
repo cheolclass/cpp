@@ -1,1 +1,390 @@
 
+#include <iostream>
+#include <array>
+#include <vector>
+#include <deque>
+#include <list>
+#include <forward_list>
+
+#include <set>
+#include <map>
+#include <unordered_set>
+#include <unordered_map>
+
+#include <stack>
+#include <queue>
+
+#include <Windows.h>
+
+using namespace std;
+
+int main()
+{
+	SetConsoleOutputCP(CP_UTF8);  // utf-8 한글 등 콘솔 출력.  #include <Windows.h>
+
+	// =========================================
+	// 1. 시퀀스 컨테이너 (Sequence Containers)
+	// =========================================
+
+	// 1-1. array : 고정 크기 배열
+	array<int, 3> a = { 10, 20, 30 };
+
+	cout << "[array]" << endl;
+
+	// 수정
+	a[1] = 25;
+
+	// 출력
+	for (int n : a)
+		cout << n << " ";
+	cout << endl;
+
+	// array는 크기가 고정되어 삽입 및 삭제 불가능
+	cout << "array는 삽입 및 삭제 불가능" << endl;
+	cout << endl;
+
+
+	// 1-2. vector : 동적 배열
+	vector<int> v = { 10, 20, 30 };
+
+	// 삽입
+	v.push_back(40);
+	v.insert(v.begin() + 1, 15);
+
+	// 출력
+	cout << "[vector]" << endl;
+	for (int n : v)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제
+	v.erase(v.begin() + 1);
+	v.pop_back();
+
+	cout << "삭제 후: ";
+	for (int n : v)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// 1-3. deque : 양쪽 끝에서 삽입 및 삭제
+	deque<int> d = { 10, 20, 30 };
+
+	// 삽입
+	d.push_front(5);
+	d.push_back(40);
+
+	// 출력
+	cout << "[deque]" << endl;
+	for (int n : d)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제
+	d.pop_front();
+	d.pop_back();
+
+	cout << "삭제 후: ";
+	for (int n : d)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// 1-4. list : 양방향 연결 리스트
+	list<int> l = { 10, 20, 30 };
+
+	// 삽입
+	l.push_front(5);
+	l.push_back(40);
+	l.insert(next(l.begin(), 2), 15);
+
+	// 출력
+	cout << "[list]" << endl;
+	for (int n : l)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제
+	l.pop_front();
+	l.pop_back();
+	l.remove(20);  //값이 20인 모든 요소를 삭제
+
+	cout << "삭제 후: ";
+	for (int n : l)
+		cout << n << " ";
+	cout << endl;
+
+	//auto& l2 = l.begin();
+	//복사되는 것은 반복자 객체이지, 컨테이너 내부의 요소가 아님 
+	auto		l2 = l.begin();
+	l.remove(*next(l2));  //same as next(l2, 1)
+	cout << *l2 << endl;             // 10
+	cout << *next(l2) << endl;       // 30
+
+	// 1-5. forward_list : 단방향 연결 리스트
+	forward_list<int>	fl = { 10, 20, 30 };
+
+	// 삽입
+	fl.push_front(5);
+	fl.insert_after(fl.begin(), 15);
+
+	// 출력
+	cout << "[forward_list]" << endl;
+	for (int n : fl)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제
+	fl.pop_front();
+	fl.remove(20);  //20인 모든 요소를 삭제 
+
+	cout << "삭제 후: ";
+	for (int n : fl)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// =========================================
+	// 2. 연관 컨테이너 (Associative Containers)
+	// =========================================
+
+	// 2-1. set : 중복 불가, 자동 정렬
+	set<int> s = { 30, 10, 20 };
+
+	// 삽입
+	s.insert(40);
+	s.insert(20);  // 중복이므로 삽입되지 않음
+
+	// 출력
+	cout << "[set]" << endl;
+	for (int n : s)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제
+	s.erase(20);
+
+	cout << "삭제 후: ";
+	for (int n : s)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// 2-2. multiset : 중복 허용, 자동 정렬
+	multiset<int> ms = { 30, 10, 20 };
+
+	// 삽입
+	ms.insert(20);
+	ms.insert(40);
+
+	// 출력
+	cout << "[multiset]" << endl;
+	for (int n : ms)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제 : 해당 값의 모든 요소 삭제
+	ms.erase(20);
+
+	cout << "삭제 후: ";
+	for (int n : ms)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// 2-3. map : Key-Value, Key 중복 불가
+	map<string, int> m;  //like dictionary
+
+	// 삽입
+	m["Kim"] = 100;
+	m["Lee"] = 90;
+	m.insert({ "Park", 85 });
+
+	// 출력
+	cout << "[map]" << endl;
+	for (const auto& [key, value] : m)  //Structured binding. cpp 17
+		cout << key << " : " << value << endl;
+
+	// 삭제
+	m.erase("Lee");
+
+	cout << "삭제 후:" << endl;
+	for (const auto& [key, value] : m)
+		cout << key << " : " << value << endl;
+	cout << endl;
+
+
+	// 2-4. multimap : Key 중복 허용
+	multimap<string, int> mm;
+
+	// 삽입
+	mm.insert({ "Kim", 100 });
+	mm.insert({ "Lee", 90 });
+	mm.insert({ "Kim", 95 });
+
+	// 출력
+	cout << "[multimap]" << endl;
+	for (const auto& [key, value] : mm)
+		cout << key << " : " << value << endl;
+
+	// 삭제 : 해당 Key의 모든 요소 삭제
+	mm.erase("Kim");
+
+	cout << "삭제 후:" << endl;
+	for (const auto& [key, value] : mm)
+		cout << key << " : " << value << endl;
+	cout << endl;
+
+
+	// =========================================
+	// 3. 비정렬 연관 컨테이너
+	//    (Unordered Associative Containers)
+	// =========================================
+
+	// 3-1. unordered_set
+	unordered_set<int> us = { 30, 10, 20 };
+
+	// 삽입
+	us.insert(40);
+	us.insert(20);  // 중복 불가
+
+	// 출력
+	cout << "[unordered_set]" << endl;
+	for (int n : us)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제
+	us.erase(20);
+
+	cout << "삭제 후: ";
+	for (int n : us)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// 3-2. unordered_multiset
+	unordered_multiset<int> ums = { 30, 10, 20 };
+
+	// 삽입
+	ums.insert(20);
+	ums.insert(40);
+
+	// 출력
+	cout << "[unordered_multiset]" << endl;
+	for (int n : ums)
+		cout << n << " ";
+	cout << endl;
+
+	// 삭제 : 해당 값의 모든 요소 삭제
+	ums.erase(20);
+
+	cout << "삭제 후: ";
+	for (int n : ums)
+		cout << n << " ";
+	cout << endl << endl;
+
+
+	// 3-3. unordered_map
+	unordered_map<string, int> um;
+
+	// 삽입
+	um["Kim"] = 100;
+	um["Lee"] = 90;
+	um.insert({ "Park", 85 });
+
+	// 출력
+	cout << "[unordered_map]" << endl;
+	for (const auto& [key, value] : um)
+		cout << key << " : " << value << endl;
+
+	// 삭제
+	um.erase("Lee");
+
+	cout << "삭제 후:" << endl;
+	for (const auto& [key, value] : um)
+		cout << key << " : " << value << endl;
+	cout << endl;
+
+
+	// 3-4. unordered_multimap
+	unordered_multimap<string, int> umm;
+
+	// 삽입
+	umm.insert({ "Kim", 100 });
+	umm.insert({ "Lee", 90 });
+	umm.insert({ "Kim", 95 });
+
+	// 출력
+	cout << "[unordered_multimap]" << endl;
+	for (const auto& [key, value] : umm)
+		cout << key << " : " << value << endl;
+
+	// 삭제
+	umm.erase("Kim");
+
+	cout << "삭제 후:" << endl;
+	for (const auto& [key, value] : umm)
+		cout << key << " : " << value << endl;
+	cout << endl;
+
+
+	// =========================================
+	// 4. 컨테이너 어댑터 (Container Adapters)
+	// =========================================
+
+	// 4-1. stack : LIFO
+	stack<int> st;
+
+	// 삽입
+	st.push(10);
+	st.push(20);
+	st.push(30);
+
+	// 출력 및 삭제
+	cout << "[stack]" << endl;
+	while (!st.empty())
+	{
+		cout << st.top() << " ";
+		st.pop();
+	}
+	cout << endl << endl;
+
+
+	// 4-2. queue : FIFO
+	queue<int> q;
+
+	// 삽입
+	q.push(10);
+	q.push(20);
+	q.push(30);
+
+	// 출력 및 삭제
+	cout << "[queue]" << endl;
+	while (!q.empty())
+	{
+		cout << q.front() << " ";
+		q.pop();
+	}
+	cout << endl << endl;
+
+
+	// 4-3. priority_queue : 우선순위 큐
+	priority_queue<int> pq;
+
+	// 삽입
+	pq.push(10);
+	pq.push(30);
+	pq.push(20);
+
+	// 출력 및 삭제
+	cout << "[priority_queue]" << endl;
+	while (!pq.empty())
+	{
+		cout << pq.top() << " ";
+		pq.pop();
+	}
+	cout << endl;
+
+	return 0;
+}
