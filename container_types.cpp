@@ -399,7 +399,7 @@ int main()
 	// tuple
 	tuple<int, string, double> t1= { 10, "Kim", 3.14 };
 	cout << "----\n\n[tuple] \n" 
-			<< get<0>(t1) << endl;  // 10
+			<< get<0>(t1) << endl;  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근. 10
 	cout << get<1>(t1) << endl;  // Kim
 
 	// tuple 여러 개 
