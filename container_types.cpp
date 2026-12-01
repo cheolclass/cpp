@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <array>
 #include <vector>
@@ -15,6 +14,12 @@
 #include <queue>
 
 #include <Windows.h>
+
+///
+#include <tuple>
+#include <variant>
+#include <vector>
+#include <any>
 
 using namespace std;
 
@@ -385,6 +390,34 @@ int main()
 		pq.pop();
 	}
 	cout << endl;
+
+
+	// =========================================
+	// 5. 여러 타입을 저장하는 컨테이너 
+	// =========================================
+
+	// tuple
+	tuple<int, string, double> t1= { 10, "Kim", 3.14 };
+	cout << "----\n\n[tuple] \n" 
+			<< get<0>(t1) << endl;  // 10
+	cout << get<1>(t1) << endl;  // Kim
+
+	// tuple 여러 개 
+	vector<tuple<int, string, double>> tuples;
+	tuples.push_back({ 10, "Kim", 3.14 });
+
+	// vector-variant
+	vector<variant<int, double, string>> vv1;
+	vv1.push_back(10);
+	vv1.push_back(3.14);
+	vv1.push_back("Hello");
+
+	// any 
+	vector<any> va;
+	va.push_back(10);
+	va.push_back(3.14);
+	va.push_back(string("Hello"));
+	cout << "\n[any] \n" << any_cast<int>(va[0]) << endl; //형변환 해야함
 
 	return 0;
 }
