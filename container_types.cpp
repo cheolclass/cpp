@@ -375,7 +375,8 @@ int main()
 
 
 	// 4-3. priority_queue : 우선순위 큐
-	priority_queue<int> pq;
+	priority_queue<int> pq; // same as, priority_queue<int, vector<int>, less<int>>
+							// 원소의 타입 | 원소들을 실제로 담을 내부 공간 | 우선순위 비교 기준(정렬 순서)
 
 	// 삽입
 	pq.push(10);
