@@ -39,15 +39,30 @@ int main()
 	// 수정
 	a[1] = 25;
 
-	// 출력
-	for (int n : a)
+	// 출력		
+	// 1. 범위기반 for문 (기존 for문)
+	//for (int n : a)
+	for (const int& n : a)
 		cout << n << " ";
 	cout << endl;
+
+	// 2. 반복자 기반 for문 
+	//for (auto it = a.begin(); it != a.end(); ++it)
+	//for (array<int, 3>::iterator it = a.begin(); it != a.end(); ++it)
+	//for (array<int, 3>::const_iterator it = a.begin(); 
+	//		it != a.end(); 
+	//			++it) // 반복자가 가리키는 원소를 수정 않을 경우
+		for (array<int, 3>::const_iterator it = a.cbegin();
+			it != a.cend();
+			++it) // 가독성. 의도
+		cout << *it << " ";
+
+	cout << endl;
+	/////////
 
 	// array는 크기가 고정되어 삽입 및 삭제 불가능
 	cout << "array는 삽입 및 삭제 불가능" << endl;
 	cout << endl;
-
 
 	// 1-2. vector : 동적 배열
 	vector<int> v = { 10, 20, 30 };
@@ -58,8 +73,10 @@ int main()
 
 	// 출력
 	cout << "[vector]" << endl;
-	for (int n : v)
-		cout << n << " ";
+	//for (int n : v)
+	for (vector<int>::iterator  it = v.begin(); it != v.end(); ++it)
+		//cout << n << " ";
+		cout << *it << " ";
 	cout << endl;
 
 	// 삭제
@@ -94,6 +111,10 @@ int main()
 		cout << n << " ";
 	cout << endl << endl;
 
+	d.insert(d.begin() + 1, 15);
+	for (int n : d)
+		cout << n << " ";
+	cout << endl << endl;
 
 	// 1-4. list : 양방향 연결 리스트
 	list<int> l = { 10, 20, 30 };
@@ -128,9 +149,11 @@ int main()
 
 	// 1-5. forward_list : 단방향 연결 리스트
 	forward_list<int>	fl = { 10, 20, 30 };
+	//backward_list<int>	fl = { 10, 20, 30 };
 
 	// 삽입
 	fl.push_front(5);
+	//fl.push_back(5);
 	fl.insert_after(fl.begin(), 15);
 
 	// 출력
@@ -207,6 +230,10 @@ int main()
 
 	// 출력
 	cout << "[map]" << endl;
+	/*for (map<string, int>::const_iterator   it = m.begin(); 
+					it != m.end(); 
+						++it)
+		cout << (*it).first << " : " << (*it).second << endl;*/
 	for (const auto& [key, value] : m)  //Structured binding. cpp 17
 		cout << key << " : " << value << endl;
 
@@ -375,10 +402,13 @@ int main()
 
 
 	// 4-3. priority_queue : 우선순위 큐
-	priority_queue<int> pq; // same as, priority_queue<int, vector<int>, less<int>>
-							// 원소의 타입 | 원소들을 실제로 담을 내부 공간 | 우선순위 비교 기준(정렬 순서)
+	// priority_queue<int> pq; 
+	// same as, priority_queue<int, vector<int>, less<int>>
+	// 원소의 타입 | 원소들을 실제로 담을 내부 공간 | 우선순위 비교 기준(정렬 순서)
 
-	// 삽입
+	priority_queue<int, vector<int>, greater<int>> pq;
+
+// 삽입
 	pq.push(10);
 	pq.push(30);
 	pq.push(20);
@@ -398,20 +428,22 @@ int main()
 	// =========================================
 
 	// tuple
-	tuple<int, string, double> t1= { 10, "Kim", 3.14 };
-	cout << "----\n\n[tuple] \n" 
-			<< get<0>(t1) << endl;  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근. 10
+	tuple<int, string, double> t1 = { 10, "Kim", 3.14 };
+	cout << "----\n\n[tuple] \n"
+		<< get<0>(t1) << endl;  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근: 10
 	cout << get<1>(t1) << endl;  // Kim
 
-	// tuple 여러 개 
+	// tuple: 여러 타입/순서대로
 	vector<tuple<int, string, double>> tuples;
 	tuples.push_back({ 10, "Kim", 3.14 });
 
-	// vector-variant
+	// vector-variant: 저장할 타입의 종류 명시 - 삽입시 타입 순서 무관
 	vector<variant<int, double, string>> vv1;
 	vv1.push_back(10);
 	vv1.push_back(3.14);
 	vv1.push_back("Hello");
+
+	cout << vv1[1].index() << endl;
 
 	// any 
 	vector<any> va;
