@@ -130,8 +130,12 @@ int main()
 
 	// 출력
 	cout << "[list]" << endl;
-	for (int n : l)
-		cout << n << " ";
+	/*for (int e : l)
+		cout << e << " ";
+	for (auto e : l)
+		cout << e << " ";*/
+	for (auto it=l.begin(); it != l.end(); ++it)
+		cout << *it << " ";
 	cout << endl;
 
 	// 삭제
@@ -470,6 +474,7 @@ TypesOfIteratorBasedLoops();
 return 0;
 }
 
+// 반복문에서 반복자 사용 형태
 void TypesOfIteratorBasedLoops()
 {
 	array<int, 5> arr;
