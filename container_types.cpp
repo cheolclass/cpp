@@ -21,7 +21,11 @@
 #include <vector>
 #include <any>
 
+#include <numeric>
+#include <string>
+
 using namespace std;
+void TypesOfIteratorBasedLoops();
 
 int main()
 {
@@ -361,96 +365,144 @@ int main()
 	cout << endl;
 
 
-	// =========================================
-	// 4. 컨테이너 어댑터 (Container Adapters)
-	// =========================================
+// =========================================
+// 4. 컨테이너 어댑터 (Container Adapters)
+// =========================================
 
-	// 4-1. stack : LIFO
-	stack<int> st;
-
-	// 삽입
-	st.push(10);
-	st.push(20);
-	st.push(30);
-
-	// 출력 및 삭제
-	cout << "[stack]" << endl;
-	while (!st.empty())
-	{
-		cout << st.top() << " ";
-		st.pop();
-	}
-	cout << endl << endl;
-
-
-	// 4-2. queue : FIFO
-	queue<int> q;
-
-	// 삽입
-	q.push(10);
-	q.push(20);
-	q.push(30);
-
-	// 출력 및 삭제
-	cout << "[queue]" << endl;
-	while (!q.empty())
-	{
-		cout << q.front() << " ";
-		q.pop();
-	}
-	cout << endl << endl;
-
-
-	// 4-3. priority_queue : 우선순위 큐
-	// priority_queue<int> pq; 
-	// same as, priority_queue<int, vector<int>, less<int>>
-	// 원소의 타입 | 원소들을 실제로 담을 내부 공간 | 우선순위 비교 기준(정렬 순서)
-
-	priority_queue<int, vector<int>, greater<int>> pq;
+// 4-1. stack : LIFO
+stack<int> st;
 
 // 삽입
-	pq.push(10);
-	pq.push(30);
-	pq.push(20);
+st.push(10);
+st.push(20);
+st.push(30);
 
-	// 출력 및 삭제
-	cout << "[priority_queue]" << endl;
-	while (!pq.empty())
-	{
-		cout << pq.top() << " ";
-		pq.pop();
-	}
+// 출력 및 삭제
+cout << "[stack]" << endl;
+while (!st.empty())
+{
+	cout << st.top() << " ";
+	st.pop();
+}
+cout << endl << endl;
+
+
+// 4-2. queue : FIFO
+queue<int> q;
+
+// 삽입
+q.push(10);
+q.push(20);
+q.push(30);
+
+// 출력 및 삭제
+cout << "[queue]" << endl;
+while (!q.empty())
+{
+	cout << q.front() << " ";
+	q.pop();
+}
+cout << endl << endl;
+
+
+// 4-3. priority_queue : 우선순위 큐
+// priority_queue<int> pq; 
+// same as, priority_queue<int, vector<int>, less<int>>
+// 원소의 타입 | 원소들을 실제로 담을 내부 공간 | 우선순위 비교 기준(정렬 순서)
+
+priority_queue<int, vector<int>, greater<int>> pq;
+
+// 삽입
+pq.push(10);
+pq.push(30);
+pq.push(20);
+
+// 출력 및 삭제
+cout << "[priority_queue]" << endl;
+while (!pq.empty())
+{
+	cout << pq.top() << " ";
+	pq.pop();
+}
+cout << endl;
+
+
+// =========================================
+// 5. 여러 타입을 저장하는 컨테이너 
+// =========================================
+
+// tuple
+tuple<int, string, double> t1 = { 10, "Kim", 3.14 };
+cout << "----\n\n[tuple] \n"
+<< get<0>(t1) << endl;  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근: 10
+cout << get<1>(t1) << endl;  // Kim
+
+// tuple: 여러 타입/순서대로
+vector<tuple<int, string, double>> tuples;
+tuples.push_back({ 10, "Kim", 3.14 });
+
+// vector-variant: 저장할 타입의 종류 명시 - 삽입시 타입 순서 무관
+vector<variant<int, double, string>> vv1;
+vv1.push_back(10);
+vv1.push_back(3.14);
+vv1.push_back("Hello");
+
+cout << vv1[1].index() << endl;
+
+// any 
+vector<any> va;
+va.push_back(10);
+va.push_back(3.14);
+va.push_back(string("Hello"));
+cout << "\n[any] \n" << any_cast<int>(va[0]) << endl; //형변환 해야함
+
+for (const auto& e : va) 
+{
+	// any_cast<T>(&e): 형변환 실패 시 => nullptr 반환 (not halt)
+	// any_cast<T>(e) : 형변환 실패 시  => bad_any_cast 예외 발생
+	if (auto p = any_cast<int>(&e))	 cout << "int: " << *p << endl;
+	else if (auto p = any_cast<double>(&e)) cout << "double: " << *p << endl;
+	else if (auto p = any_cast<string>(&e)) cout << "string: " << *p << endl;
+}
+
+TypesOfIteratorBasedLoops();
+
+return 0;
+}
+
+void TypesOfIteratorBasedLoops()
+{
+	array<int, 5> arr;
+	iota(arr.begin(), arr.end(), 10);  //10: 증감의 시작값
+
+	// 1. 원소를 값으로 복사
+	for (int ele : arr)
+		cout << ele << ' ';
 	cout << endl;
 
+	// 2. 원소를 상수 참조
+	for (const int& ele : arr)
+		cout << ele << ' ';
+	cout << endl;
 
-	// =========================================
-	// 5. 여러 타입을 저장하는 컨테이너 
-	// =========================================
+	// 3. const_iterator 사용
+	/*for (array<int, 3>::const_iterator it = arr.begin();
+		it != arr.end(); ++it)  //error */
+	for (decltype(arr)::const_iterator it = arr.begin();
+		it != arr.end(); ++it)
+		cout << *it << ' ';
+	cout << endl;
 
-	// tuple
-	tuple<int, string, double> t1 = { 10, "Kim", 3.14 };
-	cout << "----\n\n[tuple] \n"
-		<< get<0>(t1) << endl;  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근: 10
-	cout << get<1>(t1) << endl;  // Kim
+	// 4. iterator 사용
+	/*for (array<int, 3>::iterator it = arr.begin();
+		it != arr.end(); ++it)   //error */
+	for (decltype(arr)::iterator it = arr.begin();
+		it != arr.end(); ++it)
+		cout << *it << ' ';
+	cout << endl;
 
-	// tuple: 여러 타입/순서대로
-	vector<tuple<int, string, double>> tuples;
-	tuples.push_back({ 10, "Kim", 3.14 });
-
-	// vector-variant: 저장할 타입의 종류 명시 - 삽입시 타입 순서 무관
-	vector<variant<int, double, string>> vv1;
-	vv1.push_back(10);
-	vv1.push_back(3.14);
-	vv1.push_back("Hello");
-
-	cout << vv1[1].index() << endl;
-
-	// any 
-	vector<any> va;
-	va.push_back(10);
-	va.push_back(3.14);
-	va.push_back(string("Hello"));
-	cout << "\n[any] \n" << any_cast<int>(va[0]) << endl; //형변환 해야함
-
-	return 0;
+	// 5. auto 사용
+	for (auto it = arr.begin(); it != arr.end(); ++it)
+		cout << *it << ' ';
+	cout << endl;
 }
