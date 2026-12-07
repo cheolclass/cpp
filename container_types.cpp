@@ -475,12 +475,12 @@ void TypesOfIteratorBasedLoops()
 	array<int, 5> arr;
 	iota(arr.begin(), arr.end(), 10);  //10: 증감의 시작값
 
-	// 1. 원소를 값으로 복사
+	// 1. 원소를 값으로 복사. 범위기반 for문 
 	for (int ele : arr)
 		cout << ele << ' ';
 	cout << endl;
 
-	// 2. 원소를 상수 참조
+	// 2. 원소를 상수 참조. 범위기반 for문 
 	for (const int& ele : arr)
 		cout << ele << ' ';
 	cout << endl;
