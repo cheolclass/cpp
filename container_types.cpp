@@ -460,14 +460,32 @@ va.push_back(3.14);
 va.push_back(string("Hello"));
 cout << "\n[any] \n" << any_cast<int>(va[0]) << endl; //형변환 해야함
 
+cout << endl;
+
+/// 임의 타입의 원소를 출력하는 방법
+//// if-else 이용
+cout << "[if-else]: " << endl;
+for (const auto& e : va)
+{	
+	if (e.type() == typeid(int))	cout << "int: " << any_cast<int>(e) << endl;
+	else if (e.type() == typeid(double))	cout << "double: " << any_cast<double>(e) << endl;
+	else if (e.type() == typeid(string))	cout << "string: " << any_cast<string>(e) << endl;
+}
+
+cout << endl;
+
+//// if-else 이용
+cout << "[any_cast]: " << endl;
 for (const auto& e : va) 
-{
+{	
 	// any_cast<T>(&e): 형변환 실패 시 => nullptr 반환 (not halt)
 	// any_cast<T>(e) : 형변환 실패 시  => bad_any_cast 예외 발생
 	if (auto p = any_cast<int>(&e))	 cout << "int: " << *p << endl;
 	else if (auto p = any_cast<double>(&e)) cout << "double: " << *p << endl;
 	else if (auto p = any_cast<string>(&e)) cout << "string: " << *p << endl;
 }
+
+cout << endl;
 
 TypesOfIteratorBasedLoops();
 
