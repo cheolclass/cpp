@@ -25,8 +25,79 @@
 #include <string>
 
 using namespace std;
-void TypesOfIteratorBasedLoops();
 
+//void PrintByType(const auto &e)  // c++20
+template <class T>
+void PrintByType(T& e) //auto e)
+{
+	if (const int* p = get_if<int>(&e))  // 초기화 구문이 포함된 if문. C++17
+		cout << *p << endl;
+
+	// 객체가 현재 보유하고 있는 값의 실제 자료형에 맞춰 지정된 함수를 실행하는 함수
+	visit([](auto value) {  // C++17
+
+		using T = decay_t<decltype(value)>;
+
+		if constexpr (is_same_v<T, int>)  // 컴파일 시간에 계산될 수 있는 상수 또는 함수를 선언. C++11
+		{
+			cout << "정수 연산: "
+				<< value << " + 20 = "
+				<< value + 20 << endl;
+		}
+		else if constexpr (is_same_v<T, double>)
+		{
+			cout << "실수 연산: "
+				<< value << " * 2.0 = "
+				<< value * 2.0 << endl;
+		}
+		else if constexpr (is_same_v<T, string>)
+		{
+			cout << "문자열 연결: "
+				<< value + " World!" << endl;
+		}
+
+		}, e);
+}
+
+// 반복문에서 반복자 사용 형태
+void TypesOfIteratorBasedLoops()
+{
+	array<int, 5> arr;
+	iota(arr.begin(), arr.end(), 10);  //10: 증감의 시작값
+
+	// 1. 원소를 값으로 복사. 범위기반 for문 
+	for (int ele : arr)
+		cout << ele << ' ';
+	cout << endl;
+
+	// 2. 원소를 상수 참조. 범위기반 for문 
+	for (const int& ele : arr)
+		cout << ele << ' ';
+	cout << endl;
+
+	// 3. const_iterator 사용
+	/*for (array<int, 3>::const_iterator it = arr.begin();
+		it != arr.end(); ++it)  //error */
+	for (decltype(arr)::const_iterator it = arr.begin(); // 표현식이나 변수의 타입을 컴파일 타임에 알아내서, 그 타입 자리에 쓸 수 있게 해주는 키워드 (C++11부터)
+		it != arr.end(); ++it)
+		cout << *it << ' ';
+	cout << endl;
+
+	// 4. iterator 사용
+	/*for (array<int, 3>::iterator it = arr.begin();
+		it != arr.end(); ++it)   //error */
+	for (decltype(arr)::iterator it = arr.begin();
+		it != arr.end(); ++it)
+		cout << *it << ' ';
+	cout << endl;
+
+	// 5. auto 사용
+	for (auto it = arr.begin(); it != arr.end(); ++it)
+		cout << *it << ' ';
+	cout << endl;
+}
+
+////////////
 int main()
 {
 	SetConsoleOutputCP(CP_UTF8);  // utf-8 한글 등 콘솔 출력.  #include <Windows.h>
@@ -428,7 +499,7 @@ while (!pq.empty())
 	cout << pq.top() << " ";
 	pq.pop();
 }
-cout << endl;
+cout << endl << endl;
 
 
 // =========================================
@@ -437,52 +508,82 @@ cout << endl;
 
 // tuple
 tuple<int, string, double> t1 = { 10, "Kim", 3.14 };
-cout << "----\n\n[tuple] \n"
-<< get<0>(t1) << endl;  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근: 10
-cout << get<1>(t1) << endl;  // Kim
+cout << "[tuple]" << endl;
+cout << get<0>(t1) << ' ';  // 키가 아닌 인덱스(0, 1, 2, ...)로 요소에 접근 
+cout << get<1>(t1) << endl;  
+
+cout << endl;
 
 // tuple: 여러 타입/순서대로
 vector<tuple<int, string, double>> tuples;
 tuples.push_back({ 10, "Kim", 3.14 });
 
-// vector-variant: 저장할 타입의 종류 명시 - 삽입시 타입 순서 무관
-vector<variant<int, double, string>> vv1;
-vv1.push_back(10);
-vv1.push_back(3.14);
-vv1.push_back("Hello");
+// variant: 여러 타입/종류만 명시. C++17
+// 삽입시 타입 순서 무관. 꺼낼때는 타입을 명시해야 함 
+vector<variant<int, double, string>> vv;
+vv.push_back(10);
+vv.push_back(3.14);
+vv.push_back("Hello");
 
-cout << vv1[1].index() << endl;
+cout << "[variant]" << endl;
+for (auto it = vv.begin(); it != vv.end(); ++it)
+{
+	cout << "index: " << (*it).index() << endl;
+	PrintByType(*it);
+	cout << endl;
+}
 
-// any 
-vector<any> va;
+cout << endl;
+
+// any: 임의의 여러 타입. C++17
+// 삽입시 타입 순서 무관. 꺼낼때는 타입을 정해야 함
+vector<any> va; 
 va.push_back(10);
 va.push_back(3.14);
 va.push_back(string("Hello"));
-cout << "\n[any] \n" << any_cast<int>(va[0]) << endl; //형변환 해야함
+
+// 모든 원소의 타입을 순서대로 알고있다면,
+cout << "[any]" << endl;
+cout << "int: " << any_cast<int>(va[0]) << endl; //형변환 해야함
+cout << "double: " << any_cast<double>(va[1]) << endl;
+cout << "string: " << any_cast<string>(va[2]) << endl;
 
 cout << endl;
 
 /// 임의 타입의 원소를 출력하는 방법
 //// if-else 이용
-cout << "[if-else]: " << endl;
+cout << "[if-else] " << endl;
 for (const auto& e : va)
 {	
-	if (e.type() == typeid(int))	cout << "int: " << any_cast<int>(e) << endl;
-	else if (e.type() == typeid(double))	cout << "double: " << any_cast<double>(e) << endl;
-	else if (e.type() == typeid(string))	cout << "string: " << any_cast<string>(e) << endl;
+	if (e.type() == typeid(int))	
+		cout << "int: " << any_cast<int>(e) << endl;
+	else if (e.type() == typeid(double))	
+		cout << "double: " << any_cast<double>(e) << endl;
+	else if (e.type() == typeid(string))	
+		cout << "string: " << any_cast<string>(e) << endl;
 }
 
 cout << endl;
 
-//// if-else 이용
-cout << "[any_cast]: " << endl;
+//// any_cast 이용
+cout << "[any_cast] " << endl;
 for (const auto& e : va) 
 {	
-	// any_cast<T>(&e): 형변환 실패 시 => nullptr 반환 (not halt)
+	// any_cast<T>(&e): 형변환 실패 시 => nullptr 반환 (not halt).
+		// => 아래 구문으로 처리 충분
 	// any_cast<T>(e) : 형변환 실패 시  => bad_any_cast 예외 발생
-	if (auto p = any_cast<int>(&e))	 cout << "int: " << *p << endl;
-	else if (auto p = any_cast<double>(&e)) cout << "double: " << *p << endl;
-	else if (auto p = any_cast<string>(&e)) cout << "string: " << *p << endl;
+		// => 아래 구문으로 처리 불충분 => try-catch 구문으로 처리해야함 
+	if (auto p = any_cast<int>(&e))	 
+		cout << "int: " << *p << endl;
+	else if (auto p = any_cast<double>(&e)) 
+		cout << "double: " << *p << endl;
+	else if (auto p = any_cast<string>(&e)) 
+		cout << "string: " << *p << endl;
+
+	// 임의 타입 원소의 값을 비교해보자.
+	// if/switch statement with initializer.  C++17
+	if (auto p = any_cast<string>(&e); p && (*p) == "Hello")
+		cout << *p;
 }
 
 cout << endl;
@@ -490,42 +591,4 @@ cout << endl;
 TypesOfIteratorBasedLoops();
 
 return 0;
-}
-
-// 반복문에서 반복자 사용 형태
-void TypesOfIteratorBasedLoops()
-{
-	array<int, 5> arr;
-	iota(arr.begin(), arr.end(), 10);  //10: 증감의 시작값
-
-	// 1. 원소를 값으로 복사. 범위기반 for문 
-	for (int ele : arr)
-		cout << ele << ' ';
-	cout << endl;
-
-	// 2. 원소를 상수 참조. 범위기반 for문 
-	for (const int& ele : arr)
-		cout << ele << ' ';
-	cout << endl;
-
-	// 3. const_iterator 사용
-	/*for (array<int, 3>::const_iterator it = arr.begin();
-		it != arr.end(); ++it)  //error */
-	for (decltype(arr)::const_iterator it = arr.begin();
-		it != arr.end(); ++it)
-		cout << *it << ' ';
-	cout << endl;
-
-	// 4. iterator 사용
-	/*for (array<int, 3>::iterator it = arr.begin();
-		it != arr.end(); ++it)   //error */
-	for (decltype(arr)::iterator it = arr.begin();
-		it != arr.end(); ++it)
-		cout << *it << ' ';
-	cout << endl;
-
-	// 5. auto 사용
-	for (auto it = arr.begin(); it != arr.end(); ++it)
-		cout << *it << ' ';
-	cout << endl;
 }
